@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영어 듣기 노트</title>
+<meta name="description" content="유튜브 영어 영상 한 편을 구간별로 반복해 듣고, 어려운 단어를 뜻·예문과 함께 확인하는 휴대폰용 듣기 학습 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#16131a,#ece8f0);--mute:light-dark(#5d5866,#a9a3b2);--line:light-dark(#e4e0e8,#2b2731);--acc:light-dark(#5b2370,#c99be0);--accbg:light-dark(#f3ebf7,#241a2b);--field:light-dark(#5b2370,#2a1733)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--field);color:#fff;padding:20px 16px 18px}
+header h1{font:700 clamp(26px,6vw,40px)/1.05 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:0 0 6px}
+header p{margin:0;opacity:.85;font-size:14px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}
+nav a{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+nav a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+.player{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:12px}
+.frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.frame>*{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+button{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.now{font-size:13px;color:var(--mute);padding:6px 0 0;min-height:26px}
+h2{font:700 22px/1.2 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:28px 0 10px}
+.steps{margin:0;padding-left:20px}
+.steps li{margin:4px 0}
+.note{font-size:14px;color:var(--mute);background:var(--accbg);border-radius:8px;padding:10px 12px;margin:10px 0}
+.seg{display:grid;grid-template-columns:56px minmax(0,1fr) 72px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.seg .t{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:700;background:none;border:0;min-height:44px;text-align:left;padding:0}
+.seg .loop{font-size:13px}
+.seg.on{background:var(--accbg)}
+.vocab{list-style:none;margin:0;padding:0}
+.vocab li{padding:12px 0;border-bottom:1px solid var(--line)}
+.vocab .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.vocab b{font:700 19px/1.3 "Schibsted Grotesk",sans-serif}
+.vocab .m{color:var(--ink)}
+.vocab .ex{color:var(--mute);font-size:15px;margin:4px 0 6px}
+.vocab .row{display:flex;gap:8px}
+.vocab .row button{min-height:40px;padding:0 12px;font-size:14px}
+.vocab li.known{opacity:.45}
+.filter{display:flex;gap:8px;margin-bottom:6px}
+.filter button{flex:1}
+footer{font-size:13px;color:var(--mute);margin-top:32px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>영어 듣기 노트</h1>
+  <p id="sub">영상 한 편을 구간으로 나눠 반복해서 듣기</p>
+</header>
+<nav id="eps" aria-label="에피소드"></nav>
+<main>
+  <section class="player">
+    <div class="frame"><div id="yt"></div></div>
+    <div class="ctl">
+      <button id="back" type="button">◀ 5초</button>
+      <button id="fwd" type="button">5초 ▶</button>
+      <button id="slow" type="button" aria-pressed="false">0.75배</button>
+      <button id="cc" type="button" aria-pressed="true">자막 켜짐</button>
+    </div>
+    <div class="now" id="now"></div>
+  </section>
+
+  <h2>이렇게 들어</h2>
+  <ol class="steps">
+    <li><b>1회차</b> — 자막 끄고 끝까지. 못 알아들어도 멈추지 말기.</li>
+    <li><b>2회차</b> — 자막 켜고 구간별로. 놓친 구간은 <b>반복</b>을 눌러 귀에 들어올 때까지.</li>
+    <li><b>단어</b> — 아래 단어를 확인하고, 아는 건 <b>알아</b>로 접기.</li>
+    <li><b>3회차</b> — 이동하거나 쉴 때 자막 없이 다시.</li>
+  </ol>
+
+  <h2>구간</h2>
+  <div id="segs"></div>
+
+  <h2>단어</h2>
+  <div class="filter">
+    <button id="fAll" type="button" aria-pressed="true">전체</button>
+    <button id="fLeft" type="button" aria-pressed="false">모르는 것만</button>
+  </div>
+  <ul class="vocab" id="vocab"></ul>
+  <div class="note" id="capnote"></div>
+
+  <footer>구간 제목·뜻·예문은 학습용으로 따로 쓴 것이고, 영상과 자막은 유튜브 원본을 그대로 재생해. ‘알아’ 표시는 이 휴대폰 브라우저에만 저장돼.</footer>
+</main>
+
+<script>
+{
+const EPISODES = [
+  {
+    id: "stoic-9-rules",
+    video: "heh5XLwZVOY",
+    title: "9 Stoic Rules For A Better Life",
+    channel: "Daily Stoic",
+    capNote: "자동 생성 자막이라 이름이 자주 틀려. ‘mark surely’, ‘marcus really’는 모두 Marcus Aurelius야. ‘a more fatty’는 amor fati, ‘memento morit’는 memento mori.",
+    segs: [
+      [0,   "도입 — 라이언 홀리데이가 마르쿠스 아우렐리우스를 소개"],
+      [75,  "전염병 때 황제가 자기 물건을 팔다 — 나보다 사람들 먼저"],
+      [133, "막힌 게 아니다 — 장애물이 곧 길"],
+      [208, "알면서도 미룬다 — 결국 행동의 문제"],
+      [264, "불안은 상황이 아니라 내 안에 있다"],
+      [334, "황제의 아침 루틴"],
+      [388, "남에게는 너그럽게, 나에게는 엄격하게"],
+      [432, "짜증 나는 사람도 연습의 기회"],
+      [492, "이게 꼭 필요한가? 라고 묻기"],
+      [546, "세 가지 교훈 — amor fati, 공공선, memento mori"],
+      [612, "끝"]
+    ],
+    vocab: [
+      ["corrupt", "타락시키다, 부패시키다", "Money can corrupt even honest people.", 18],
+      ["groom (for)", "(어떤 자리에 맞게) 키우다, 준비시키다", "She was groomed to lead the company one day.", 26],
+      ["plague", "전염병, 역병", "The plague spread quickly through the city.", 77],
+      ["devastated", "큰 타격을 입은, 황폐해진", "The town was devastated by the flood.", 81],
+      ["finery", "화려한 옷과 장신구", "They sold their finery to pay the bills.", 99],
+      ["renegotiate", "재협상하다", "He renegotiated his contract after a great season.", 115],
+      ["sacrifice", "희생하다; 희생", "Parents often sacrifice sleep for their kids.", 121],
+      ["impediment", "장애물, 방해", "Fear is the biggest impediment to learning.", 144],
+      ["capacity", "능력; (어떤) 역할·자격", "She helps the team in many capacities.", 151],
+      ["virtue", "덕, 미덕", "Patience is a virtue.", 156],
+      ["accommodate", "받아들이다, (상황에) 맞추다", "We changed the plan to accommodate the new rule.", 190],
+      ["retain", "유지하다, 계속 가지고 있다", "You retain the right to change your mind.", 205],
+      ["put (it) off", "미루다", "Don't put off your homework until Sunday.", 220],
+      ["discipline", "수련, 규율, 절제", "Learning a language takes daily discipline.", 245],
+      ["immense", "엄청난, 막대한", "The project took an immense amount of time.", 267],
+      ["discard", "버리다, 내던지다", "Discard the old notes you no longer need.", 307],
+      ["pare down", "줄이다, 덜어 내다", "I pared down my schedule to three tasks.", 329],
+      ["condescending", "잘난 체하는, 남을 내려다보는", "His condescending tone annoyed everyone.", 415],
+      ["obnoxious", "아주 불쾌한, 밉살스러운", "The loud man next to me was obnoxious.", 442],
+      ["temperate / intemperance", "절제하는 / 무절제", "Stay temperate even when others overdo it.", 468],
+      ["cowardly", "비겁한", "Running away from the problem felt cowardly.", 475],
+      ["resent", "분하게 여기다, 원망하다", "Try not to resent people who criticize you.", 488],
+      ["essential", "꼭 필요한, 본질적인", "Sleep is essential for memory.", 502],
+      ["eliminate", "없애다, 제거하다", "Eliminate one distraction before you study.", 525],
+      ["embrace", "기꺼이 받아들이다", "Embrace mistakes as part of learning.", 556],
+      ["fragile", "깨지기 쉬운, 연약한", "Life is fragile, so use your time well.", 603],
+      ["seize the day", "오늘을 붙잡아라(지금을 살아라)", "Seize the day and start now.", 605]
+    ]
+  }
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mmss = t => Math.floor(t/60) + ":" + String(Math.floor(t%60)).padStart(2,"0");
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+let ep = EPISODES.find(e => "#" + e.id === location.hash) || EPISODES[0];
+let player = null, loop = null, known = {}, onlyLeft = false;
+
+function drawNav(){
+  $("#eps").innerHTML = EPISODES.map(e =>
+    `<a href="#${esc(e.id)}"${e === ep ? ' aria-current="page"' : ""}>${esc(e.channel)} · ${esc(e.title)}</a>`).join("");
+}
+function drawSegs(){
+  $("#segs").innerHTML = ep.segs.slice(0, -1).map(([t, name], i) =>
+    `<div class="seg${loop === i ? " on" : ""}">
+       <button class="t" type="button" data-go="${t}">${mmss(t)}</button>
+       <span>${esc(name)}</span>
+       <button class="loop" type="button" data-loop="${i}" aria-pressed="${loop === i}">${loop === i ? "반복 중" : "반복"}</button>
+     </div>`).join("");
+}
+function drawVocab(){
+  $("#vocab").innerHTML = ep.vocab.map(([w, m, ex, t]) => {
+    const k = !!known[w];
+    if (onlyLeft && k) return "";
+    return `<li class="${k ? "known" : ""}">
+      <div class="top"><b lang="en">${esc(w)}</b><span class="m">${esc(m)}</span></div>
+      <div class="ex" lang="en">${esc(ex)}</div>
+      <div class="row">
+        <button type="button" data-go="${Math.max(0, t - 2)}">▶ ${mmss(t)}에서 듣기</button>
+        <button type="button" data-known="${esc(w)}" aria-pressed="${k}">${k ? "알아 ✓" : "알아"}</button>
+      </div></li>`;
+  }).join("");
+}
+function load(){
+  known = store.get("known:" + ep.id) || {};
+  loop = null;
+  $("#sub").textContent = ep.channel + " — " + ep.title;
+  $("#capnote").textContent = ep.capNote || "";
+  $("#capnote").hidden = !ep.capNote;
+  drawNav(); drawSegs(); drawVocab();
+  if (player && player.loadVideoById) player.cueVideoById(ep.video);
+}
+function seek(t){
+  if (!player || !player.seekTo) return;
+  player.seekTo(t, true);
+  player.playVideo();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.go !== undefined) seek(+b.dataset.go);
+  else if (b.dataset.loop !== undefined) {
+    const i = +b.dataset.loop;
+    loop = loop === i ? null : i;
+    drawSegs();
+    if (loop !== null) seek(ep.segs[i][0]);
+  } else if (b.dataset.known !== undefined) {
+    const w = b.dataset.known;
+    known[w] = !known[w];
+    store.set("known:" + ep.id, known);
+    drawVocab();
+  }
+});
+$("#back").onclick = () => player && seek(Math.max(0, player.getCurrentTime() - 5));
+$("#fwd").onclick = () => player && seek(player.getCurrentTime() + 5);
+$("#slow").onclick = e => {
+  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  e.currentTarget.setAttribute("aria-pressed", on);
+  player && player.setPlaybackRate(on ? 0.75 : 1);
+};
+$("#cc").onclick = e => {
+  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  e.currentTarget.setAttribute("aria-pressed", on);
+  e.currentTarget.textContent = on ? "자막 켜짐" : "자막 꺼짐";
+  if (!player) return;
+  if (on) { player.loadModule("captions"); player.setOption("captions", "track", {languageCode: "en"}); }
+  else player.unloadModule("captions");
+};
+$("#fAll").onclick = () => { onlyLeft = false; $("#fAll").setAttribute("aria-pressed", true); $("#fLeft").setAttribute("aria-pressed", false); drawVocab(); };
+$("#fLeft").onclick = () => { onlyLeft = true; $("#fLeft").setAttribute("aria-pressed", true); $("#fAll").setAttribute("aria-pressed", false); drawVocab(); };
+addEventListener("hashchange", () => { ep = EPISODES.find(e => "#" + e.id === location.hash) || EPISODES[0]; load(); });
+
+setInterval(() => {
+  if (!player || !player.getCurrentTime) return;
+  const t = player.getCurrentTime();
+  const i = ep.segs.findIndex(([s], j) => t >= s && t < ep.segs[j + 1]?.[0]);
+  $("#now").textContent = i >= 0 ? mmss(t) + " · " + ep.segs[i][1] : "";
+  if (loop !== null && t >= ep.segs[loop + 1][0]) player.seekTo(ep.segs[loop][0], true);
+}, 400);
+
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("yt", {
+    videoId: ep.video,
+    playerVars: { cc_load_policy: 1, cc_lang_pref: "en", hl: "en", rel: 0, playsinline: 1, modestbranding: 1 },
+    events: { onReady: () => {} }
+  });
+};
+load();
+const s = document.createElement("script");
+s.src = "https://www.youtube.com/iframe_api";
+document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
