@@ -31,9 +31,9 @@ AWL = genanki.Deck(2059400110, "영어::AWL")
 LISTEN = genanki.Deck(2059400111, "영어::듣기 단어")
 
 
-def note(word, meaning, example, source):
+def note(word, meaning, example, source, key=None):
     return genanki.Note(model=MODEL, fields=[word, meaning, example, source],
-                        guid=genanki.guid_for("en-word", word))
+                        guid=genanki.guid_for("en-word", key or word))
 
 
 counts = {}
@@ -48,7 +48,7 @@ for line in (HERE / "awl.tsv").read_text(encoding="utf-8").splitlines():
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 for ep_title, block in re.findall(r'title: "([^"]+)".*?vocab: (\[.*?\n    \])', html, re.S):
     for word, meaning, example, _t in json.loads(block):
-        LISTEN.add_note(note(word, meaning, example, f"듣기: {ep_title}"))
+        LISTEN.add_note(note(word, meaning, example, f"듣기: {ep_title}", key=f"listen|{ep_title}|{word}"))
 
 genanki.Package([AWL, LISTEN]).write_to_file(HERE / "english.apkg")
 print("AWL per group:", counts, "| listening notes:", len(LISTEN.notes))
