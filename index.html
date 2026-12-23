@@ -40,6 +40,7 @@ h2{font:700 22px/1.2 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:28px 0
 .hard .q:first-of-type{border-top:0}
 .hard .en{font-size:17px;line-height:1.5;margin:0 0 6px}
 .hard .ko{margin:6px 0 0}
+.hard .fullh{margin-top:14px;padding-top:10px;border-top:2px solid var(--line)}
 .hard .why{color:var(--mute);font-size:14px;margin:4px 0 0}
 .hard .row{display:flex;gap:8px}
 .hard .row button{min-height:40px;padding:0 12px;font-size:14px}
@@ -55,6 +56,10 @@ h2{font:700 22px/1.2 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:28px 0
 .notes .saved{font-size:13px;color:var(--mute);min-height:20px}
 body{padding-bottom:72px}
 @media (min-width:1180px){.notes{left:24px;right:auto;top:var(--ftop,24px);bottom:auto;max-height:calc(100vh - var(--ftop,24px) - 24px);overflow:auto;width:calc((100vw - 760px)/2 - 48px);border:0;border-radius:10px;background:var(--accbg);padding:10px 12px}.notes .toggle{display:none}.notes .body{display:block}.notes textarea{min-height:240px}body{padding-bottom:0}}
+.tok input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.tok .row{display:flex;gap:8px;margin-top:6px}
+.tok .row button{flex:1}
+.saved{font-size:13px;color:var(--mute);min-height:20px}
 .vocab{list-style:none;margin:0;padding:0}
 .vocab li{padding:12px 0;border-bottom:1px solid var(--line)}
 .vocab .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -110,6 +115,14 @@ footer{font-size:13px;color:var(--mute);margin-top:32px}
 
   <h2>Anki 단어장</h2>
   <p><a href="anki/english.apkg" style="color:var(--acc);font-weight:700">english.apkg 받기</a> — 받은 파일을 AnkiDroid로 열면 ‘영어::AWL’과 ‘영어::듣기 단어’ 덱이 생겨. 새 버전을 다시 열어도 복습 기록은 유지돼.</p>
+
+  <h2>전체 문장 해석 연결</h2>
+  <p>전체 문장과 해석은 비공개 저장소에 있어. GitHub에서 만든 읽기 전용 키를 여기에 한 번 넣으면, 이 브라우저에서만 불러와.</p>
+  <div class="tok">
+    <input id="tok" type="password" autocomplete="off" aria-label="GitHub 읽기 전용 키" placeholder="github_pat_…">
+    <div class="row"><button id="tokSave" type="button">저장</button><button id="tokClear" type="button">연결 끊기</button></div>
+    <div class="saved" id="fstat"></div>
+  </div>
 
   <footer>구간 제목·뜻·예문은 학습용으로 따로 쓴 것이고, 영상과 자막은 유튜브 원본을 그대로 재생해. 어려운 문장은 자동 자막을 다듬어 옮긴 짧은 인용이고, 해석·설명은 학습용으로 따로 쓴 거야. ‘알아’ 표시와 내 노트는 이 휴대폰 브라우저에만 저장돼.</footer>
   <aside class="notes" id="notes" aria-label="내 노트">
@@ -370,17 +383,35 @@ function drawSegs(){
        <button class="loop" type="button" data-loop="${i}" aria-pressed="${loop === i}">${loop === i ? "반복 중" : "반복"}</button>
      </div>${cur === i ? drawHard(i) : ""}`).join("");
 }
+function qRow(key, t, en, ko, why){
+  const on = !!shown[key];
+  return `<div class="q"><p class="en" lang="en">${esc(en)}</p>
+      <div class="row"><button type="button" data-go="${Math.max(0, t - 1)}">▶ ${mmss(t)}에서 듣기</button>
+      <button type="button" data-show="${esc(key)}" aria-pressed="${on}">${on ? "해석 접기" : "해석 보기"}</button></div>
+      <div ${on ? "" : "hidden"}><p class="ko">${esc(ko)}</p>${why ? `<p class="why">${esc(why)}</p>` : ""}</div></div>`;
+}
 function drawHard(i){
   const a = ep.segs[i][0], b = ep.segs[i + 1][0];
-  const rows = (ep.hard || []).filter(([t]) => t >= a && t < b);
-  if (!rows.length) return "";
-  return `<div class="hard"><h3>${mmss(a)} 구간 · 어려운 문장</h3>${rows.map(([t, en, ko, why]) => {
-    const k = ep.id + ":" + t, on = !!shown[k];
-    return `<div class="q"><p class="en" lang="en">${esc(en)}</p>
-      <div class="row"><button type="button" data-go="${Math.max(0, t - 1)}">▶ ${mmss(t)}에서 듣기</button>
-      <button type="button" data-show="${esc(k)}" aria-pressed="${on}">${on ? "해석 접기" : "해석 보기"}</button></div>
-      <div ${on ? "" : "hidden"}><p class="ko">${esc(ko)}</p><p class="why">${esc(why)}</p></div></div>`;
-  }).join("")}</div>`;
+  const inSeg = ([t]) => t >= a && t < b;
+  const hard = (ep.hard || []).filter(inSeg), full = (full_[ep.id] || []).filter(inSeg);
+  if (!hard.length && !full.length) return "";
+  return `<div class="hard">${hard.length ? `<h3>${mmss(a)} 구간 · 어려운 문장</h3>` + hard.map(([t, en, ko, why]) => qRow(ep.id + ":" + t, t, en, ko, why)).join("") : ""}
+    ${full.length ? `<h3 class="fullh">${mmss(a)} 구간 · 전체 문장</h3>` + full.map(([t, en, ko]) => qRow(ep.id + ":f" + t, t, en, ko)).join("") : ""}</div>`;
+}
+const full_ = {};
+async function loadFull(){
+  const tok = store.get("ghToken"), id = ep.id;
+  $("#fstat").textContent = tok ? "연결됨" : "연결 안 됨";
+  if (!tok || full_[id]) return;
+  try {
+    const r = await fetch("https://api.github.com/repos/paul1405dev-hub/listening-notes-private/contents/transcripts/" + id + ".json",
+      { headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github.raw+json" } });
+    if (r.status === 404) { $("#fstat").textContent = "연결됨 · 이 영상은 아직 전체 해석이 없어"; return; }
+    if (!r.ok) { $("#fstat").textContent = "불러오기 실패(" + r.status + ") — 키를 확인해 줘"; return; }
+    full_[id] = await r.json();
+    $("#fstat").textContent = "연결됨 · 문장 " + full_[id].length + "개";
+    if (ep.id === id) drawSegs();
+  } catch(e) { $("#fstat").textContent = "불러오기 실패 — 인터넷 연결을 확인해 줘"; }
 }
 function drawVocab(){
   $("#vocab").innerHTML = ep.vocab.map(([w, m, ex, t]) => {
@@ -403,6 +434,7 @@ function load(){
   $("#capnote").hidden = !ep.capNote;
   drawNav(); drawSegs(); drawVocab();
   $("#note").value = store.get("notes:" + ep.id) || "";
+  loadFull();
   $("#saved").textContent = "";
   if (player && player.loadVideoById) player.cueVideoById(ep.video);
 }
@@ -446,6 +478,8 @@ $("#cc").onclick = e => {
   if (on) { player.loadModule("captions"); player.setOption("captions", "track", {languageCode: "en"}); }
   else player.unloadModule("captions");
 };
+$("#tokSave").onclick = () => { const v = $("#tok").value.trim(); if (!v) return; store.set("ghToken", v); $("#tok").value = ""; delete full_[ep.id]; loadFull(); };
+$("#tokClear").onclick = () => { localStorage.removeItem("ghToken"); for (const k in full_) delete full_[k]; drawSegs(); loadFull(); };
 $("#ntoggle").onclick = e => {
   const open = $("#notes").classList.toggle("open");
   e.currentTarget.setAttribute("aria-expanded", open);
