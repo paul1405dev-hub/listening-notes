@@ -34,6 +34,20 @@ h2{font:700 22px/1.2 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:28px 0
 .seg .t{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:700;background:none;border:0;min-height:44px;text-align:left;padding:0}
 .seg .loop{font-size:13px}
 .seg.on{background:var(--accbg)}
+.hard{background:var(--accbg);border-radius:10px;padding:10px 12px;margin:6px 0 10px}
+.hard h3{font-size:13px;color:var(--mute);margin:0 0 6px;font-weight:700}
+.hard .q{padding:8px 0;border-top:1px solid var(--line)}
+.hard .q:first-of-type{border-top:0}
+.hard .en{font-size:17px;line-height:1.5;margin:0 0 6px}
+.hard .ko{margin:6px 0 0}
+.hard .why{color:var(--mute);font-size:14px;margin:4px 0 0}
+.hard .row{display:flex;gap:8px}
+.hard .row button{min-height:40px;padding:0 12px;font-size:14px}
+@media (min-width:1180px){.hard{position:fixed;right:24px;top:24px;width:calc((100vw - 760px)/2 - 48px);max-height:calc(100vh - 48px);overflow:auto;margin:0;z-index:3}}
+.notes textarea{width:100%;min-height:160px;font:inherit;font-size:16px;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.notes .row{display:flex;gap:8px;margin-top:6px}
+.notes .row button{flex:1}
+.notes .saved{font-size:13px;color:var(--mute);min-height:20px}
 .vocab{list-style:none;margin:0;padding:0}
 .vocab li{padding:12px 0;border-bottom:1px solid var(--line)}
 .vocab .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -71,12 +85,23 @@ footer{font-size:13px;color:var(--mute);margin-top:32px}
   <ol class="steps">
     <li><b>1회차</b> — 자막 끄고 끝까지. 못 알아들어도 멈추지 말기.</li>
     <li><b>2회차</b> — 자막 켜고 구간별로. 놓친 구간은 <b>반복</b>을 눌러 귀에 들어올 때까지.</li>
+    <li><b>막히는 문장</b> — 지금 듣는 구간의 어려운 문장이 뜨면, 먼저 직접 해석해 보고 <b>해석 보기</b>로 확인하기.</li>
     <li><b>단어</b> — 아래 단어를 확인하고, 아는 건 <b>알아</b>로 접기.</li>
     <li><b>3회차</b> — 이동하거나 쉴 때 자막 없이 다시.</li>
   </ol>
 
   <h2>구간</h2>
   <div id="segs"></div>
+
+  <h2>내 노트</h2>
+  <div class="notes">
+    <textarea id="note" aria-label="모르는 단어·표현 메모" placeholder="모르는 단어나 표현을 적어. 예) [1:15] take a pay cut — 월급 깎이는 걸 받아들이다"></textarea>
+    <div class="row">
+      <button id="stamp" type="button">지금 시각 넣기</button>
+      <button id="copy" type="button">전체 복사</button>
+    </div>
+    <div class="saved" id="saved"></div>
+  </div>
 
   <h2>단어</h2>
   <div class="filter">
@@ -89,7 +114,7 @@ footer{font-size:13px;color:var(--mute);margin-top:32px}
   <h2>Anki 단어장</h2>
   <p><a href="anki/english.apkg" style="color:var(--acc);font-weight:700">english.apkg 받기</a> — 받은 파일을 AnkiDroid로 열면 ‘영어::AWL’과 ‘영어::듣기 단어’ 덱이 생겨. 새 버전을 다시 열어도 복습 기록은 유지돼.</p>
 
-  <footer>구간 제목·뜻·예문은 학습용으로 따로 쓴 것이고, 영상과 자막은 유튜브 원본을 그대로 재생해. ‘알아’ 표시는 이 휴대폰 브라우저에만 저장돼.</footer>
+  <footer>구간 제목·뜻·예문은 학습용으로 따로 쓴 것이고, 영상과 자막은 유튜브 원본을 그대로 재생해. 어려운 문장은 자동 자막을 다듬어 옮긴 짧은 인용이고, 해석·설명은 학습용으로 따로 쓴 거야. ‘알아’ 표시와 내 노트는 이 휴대폰 브라우저에만 저장돼.</footer>
 </main>
 
 <script>
@@ -98,6 +123,19 @@ const EPISODES = [
   {
     id: "stoic-9-rules",
     video: "heh5XLwZVOY",
+    hard: [
+      [0, "You could leave life right now. Let that determine what you do and say and think.", "너는 지금 당장 삶을 떠날 수도 있다. 그 사실이 네가 하고, 말하고, 생각하는 것을 정하게 하라.", "could = '~할 수도 있다'(가능성). let + that + determine = 'that이 ~를 정하게 두다'(let + 목적어 + 동사원형). what you do and say and think = '네가 하고 말하고 생각하는 것' 전체가 determine의 목적어야. 자막엔 사이에 'as mark surely says'(= as Marcus Aurelius says, 마르쿠스 아우렐리우스가 말했듯)가 끼어 있어."],
+      [18, "We have this idea that absolute power corrupts absolutely, but Marcus is the exception to this rule.", "우리는 '절대 권력은 절대적으로 부패한다'고 생각하지만, 마르쿠스는 이 법칙의 예외다.", "this idea that ~ : that 이하가 idea의 내용을 풀어 줘(동격). 'absolute power corrupts absolutely'는 유명한 격언이야."],
+      [113, "This is like the CEO who takes a pay cut in a bad economy.", "이건 경기가 나쁠 때 스스로 월급을 깎는 CEO 같은 거다.", "who ~ economy가 the CEO를 뒤에서 꾸며. take a pay cut = 급여 삭감을 받아들이다."],
+      [149, "He's saying that when you're stopped in one capacity, there remain other capacities open to you.", "그가 말하는 건, 한 방면에서 막혀도 너에게 열려 있는 다른 방면들이 남아 있다는 거다.", "there remain + 주어(other capacities): there is처럼 동사가 주어보다 앞에 와. open to you가 capacities를 뒤에서 꾸며."],
+      [230, "If it was about information, no one would be overweight.", "그게 정보의 문제였다면, 아무도 과체중이 아닐 거다.", "If + 과거형, would + 동사 = 사실과 반대로 가정하기. 즉 '정보 문제가 아니다'라는 말이야."],
+      [289, "You'd think that my anxiety would go way down.", "내 불안이 확 줄었을 거라고 생각하겠지. (그런데 아니었다)", "You'd think ~ = '보통은 ~라고 생각하겠지만' — 뒤에 반전이 온다는 신호야. way down의 way는 '훨씬'(강조)."],
+      [345, "What, were you made to sit here under the covers and keep warm?", "뭐야, 너는 이불 속에 앉아 따뜻하게 있으려고 만들어졌어?", "were you made to ~ = '~하도록 만들어졌나'(수동태 의문문). 답을 바라는 게 아니라 꾸짖는 질문이야."],
+      [409, "The purpose of all this is to make you a better master of yourself.", "이 모든 것의 목적은 너를 너 자신의 더 나은 주인으로 만드는 거다.", "make + you + a better master = 'you를 ~로 만들다'. 주어는 The purpose of all this, 동사는 is."],
+      [456, "There's an opportunity to actually practice this philosophy: to be good in spite of other people, to be just in the face of injustice.", "이 철학을 실제로 연습할 기회가 있다 — 다른 사람들에도 불구하고 선하게, 불의 앞에서도 정의롭게.", "뒤의 to be ~ 들이 앞의 practice this philosophy를 풀어서 나열해. in spite of = ~에도 불구하고, in the face of = ~에 맞서, ~ 앞에서."],
+      [510, "Most of what we do is because people asked us to do it.", "우리가 하는 일 대부분은 사람들이 해 달라고 해서 하는 거다.", "what we do = '우리가 하는 것'(what = the thing which). Most of what we do 전체가 주어야."],
+      [548, "It didn't happen to you; it happened for you.", "그 일은 너에게 '닥친' 게 아니라, 너를 '위해' 일어난 거다.", "전치사 하나로 뜻이 뒤집혀: happen to = ~에게 (나쁜 일이) 일어나다, happen for = ~를 위해 일어나다."]
+    ],
     title: "9 Stoic Rules For A Better Life",
     channel: "Daily Stoic",
     capNote: "자동 생성 자막이라 이름이 자주 틀려. ‘mark surely’, ‘marcus really’는 모두 Marcus Aurelius야. ‘a more fatty’는 amor fati, ‘memento morit’는 memento mori.",
@@ -147,6 +185,22 @@ const EPISODES = [
   {
     id: "stoic-12-questions",
     video: "X5JwF5pwR34",
+    hard: [
+      [13, "I think we often look for answers when really it's the questions that teach us the most.", "우리는 흔히 답을 찾지만, 사실 우리를 가장 많이 가르치는 건 질문이다.", "it's ~ that 강조 구문: it's the questions that teach us = '바로 질문이 가르친다'. when really = '실제로는 ~인데'."],
+      [76, "Are you spending time with people who are averaging you towards where you want to go?", "너를 네가 가고 싶은 곳 쪽으로 끌어 주는 사람들과 시간을 보내고 있나?", "average는 여기서 동사야 — '내 주변 사람들의 평균이 내가 된다'는 생각. where you want to go = '네가 가고 싶은 곳'."],
+      [114, "So much of the time and energy we spend in this life are on things that are not up to us.", "우리가 삶에서 쓰는 시간과 에너지의 아주 많은 부분이 우리에게 달려 있지 않은 일에 쓰인다.", "(that) we spend in this life가 time and energy를 꾸며(that 생략). up to us = 우리에게 달린."],
+      [171, "If you don't know what a good day is like, then you're just going to be working on making more money.", "좋은 하루가 어떤 건지 모르면, 그냥 돈을 더 버는 일에만 매달리게 될 거다.", "what ~ is like = '~가 어떤지'. work on -ing = ~에 공을 들이다."],
+      [245, "It's amazing how much you can accomplish if you don't care about who gets the credit.", "누가 공을 가져가는지 신경 쓰지 않으면 얼마나 많은 걸 이룰 수 있는지 놀랍다.", "It은 뒤의 how much ~ 전체를 가리켜(가주어). get the credit = 공을 인정받다."],
+      [272, "If I am not for me, who is? If I am only for me, who am I?", "내가 나를 위하지 않으면 누가 나를 위하겠나? 내가 오직 나만 위한다면, 나는 무엇인가?", "who is? 뒤에 for me가 생략됐어. be for ~ = ~의 편에 서다. 랍비 힐렐의 유명한 말이야."],
+      [344, "We only have so much in the way of cognitive resources or time or emotional energy.", "우리가 가진 인지 자원·시간·감정 에너지는 딱 그만큼으로 한정돼 있다.", "only have so much = '그 정도밖에 없다(한정돼 있다)'. in the way of ~ = '~라는 면에서'."],
+      [404, "We end up focusing on everyone else's job than our own because it's easier than doing our own.", "결국 우리는 내 일보다 남의 일에 더 신경 쓰게 된다. 그게 내 일을 하는 것보다 쉬우니까.", "말하면서 more가 빠졌어: focusing (more) on everyone else's job than our own. end up -ing = 결국 ~하게 되다."],
+      [441, "If you told me I could sell 10 times as many books but it'd come at the expense of my marriage, I'd say screw that.", "책을 10배 팔 수 있는데 그 대가가 내 결혼 생활이라고 하면, 난 '집어치워'라고 할 거다.", "If + 과거, I'd(would) = 가정. 10 times as many books = 10배 많은 책. screw that = 속어로 '됐어, 집어치워'."],
+      [496, "They're just making stuff; they just hope it will find an audience.", "그냥 뭔가 만들고는, 그게 알아서 봐 줄 사람을 찾길 바랄 뿐이다.", "find an audience = 봐 주는(들어 주는) 사람들이 생기다. stuff = 물건·것들(구어)."],
+      [547, "When you eliminate the inessential, you get the double benefit of doing the essential things better.", "필요 없는 걸 없애면, 필요한 일을 더 잘하게 되는 이중의 이득을 얻는다.", "the + 형용사 = 명사(the inessential = 필요 없는 것들). benefit of -ing = ~하는 이득."],
+      [631, "It's not that life is short; it's that we waste a lot of it.", "삶이 짧은 게 아니라, 우리가 그중 많은 부분을 낭비하는 거다.", "It's not that A, it's that B = 'A라서가 아니라 B라서다'. a lot of it의 it은 life(세네카의 말)."],
+      [680, "How we do anything is how we do everything.", "우리가 어떤 일을 하는 방식이, 곧 모든 일을 하는 방식이다.", "How we do anything(명사절)이 주어, is 뒤의 how we do everything도 명사절이야."],
+      [708, "It is life that is asking us that question, and it's our actions that provide the answer.", "그 질문을 던지는 건 바로 삶이고, 답을 내는 건 우리의 행동이다.", "it is A that ~ 강조 구문이 두 번 나와. 실제 말은 'our actions, our decisions'라고 이어져."]
+    ],
     title: "12 Stoic Questions That Will Change Your Life",
     channel: "Daily Stoic",
     capNote: "자동 생성 자막이라 사람 이름이 자주 틀려. ‘victor frankel’은 Viktor Frankl, ‘dailystoke’는 Daily Stoic.",
@@ -190,6 +244,18 @@ const EPISODES = [
   {
     id: "stoic-8-donts",
     video: "p8QWtNqQYlE",
+    hard: [
+      [18, "There's some stuff you should start doing, and then there's other stuff that you should stop doing.", "시작해야 할 것들이 있고, 그만둬야 할 다른 것들이 있다.", "(that) you should start doing이 stuff를 꾸며(that 생략). 뒤쪽은 that이 살아 있는 같은 구조야."],
+      [82, "Knowing what you can handle means you don't have to fear change.", "네가 감당할 수 있는 게 뭔지 안다는 건, 변화를 두려워할 필요가 없다는 뜻이다.", "Knowing ~ handle(동명사구)이 주어, means가 동사. what you can handle = 감당할 수 있는 것."],
+      [132, "You're better off not giving small things more attention than they're worth.", "작은 일에 그만한 가치 이상의 관심을 주지 않는 편이 낫다.", "be better off -ing = ~하는 편이 낫다. than they're worth = 그것들이 가치 있는 것보다 더."],
+      [182, "This person whose opinion you were about to let supersede your own evaluation of yourself is actually worse than meaningless.", "네가 너 스스로에 대한 평가보다 앞세우려던 그 사람의 의견은, 사실 무의미한 것보다도 못하다.", "긴 주어 문장이야: This person [whose opinion ~ yourself] is ... — 동사 is를 찾는 게 핵심. let + 목적어 + 동사원형 = ~가 …하게 두다."],
+      [240, "You never return a kick to a mule or a bite to a dog.", "노새가 찼다고 되차거나, 개가 물었다고 되무는 사람은 없다.", "return A to B = B에게 A를 되돌려주다. 세네카의 비유야."],
+      [272, "They basically make themselves an item on someone else's to-do list.", "사실상 스스로를 남의 할 일 목록 속 한 항목으로 만들어 버린다.", "make + themselves + an item = '자신을 ~로 만들다'. on someone else's to-do list가 item을 꾸며."],
+      [314, "Napoleon famously wouldn't read his mail until three weeks after it arrived.", "나폴레옹은 편지가 도착하고 3주가 지나서야 읽은 걸로 유명하다.", "not A until B = B가 되어서야 A한다. wouldn't = 과거에 '~하려 하지 않았다'(고집). 자막엔 소문자 napoleon으로 나와."],
+      [368, "You always have the option to have no opinion.", "너에게는 언제나 아무 의견도 갖지 않을 선택지가 있다.", "to have no opinion이 option을 꾸며(어떤 선택지인지). 스토아의 핵심 생각이야."],
+      [398, "When you look outside yourself for approval, you have handed over your happiness.", "인정을 자기 밖에서 찾을 때, 너는 이미 행복을 남에게 넘겨준 거다.", "look outside yourself for ~ = 자기 밖에서 ~를 찾다. hand over = 넘겨주다. 실제 말에선 'you have settled'가 먼저 나오고 고쳐 말해."],
+      [490, "Philosophy is something you're supposed to engage in, not something you keep in dusty old books or read once and are done with.", "철학은 직접 참여해야 하는 것이지, 먼지 쌓인 책에 넣어 두거나 한 번 읽고 끝내는 게 아니다.", "자막을 문법에 맞게 다듬었어. be supposed to = ~해야 하는 것으로 되어 있다. 끝의 in, with는 앞의 something에 걸려(engage in something, be done with something)."]
+    ],
     title: "8 Stoic Don'ts For A Better Life",
     channel: "Daily Stoic",
     capNote: "자동 생성 자막이라 ‘mark cerita’, ‘marx surrealists’, ‘marcus screeley’는 모두 Marcus Aurelius야. ‘stoke’는 stoic.",
@@ -230,6 +296,14 @@ const EPISODES = [
   {
     id: "marcus-daily-routine",
     video: "OiMbKCXAV8k",
+    hard: [
+      [20, "You can imagine being 18 or 19 years old and being exposed to some of the greatest wisdom in history.", "열여덟, 열아홉 살에 역사상 가장 위대한 지혜를 접한다고 상상해 봐.", "imagine + -ing. be exposed to = ~에 노출되다, ~를 접하다."],
+      [74, "At dawn, when you have trouble getting out of bed, tell yourself: I have to go to work as a human being.", "새벽에 침대에서 나오기 힘들 때 스스로에게 말하라: 나는 인간으로서 일하러 가야 한다.", "have trouble -ing = ~하는 데 어려움을 겪다. as = ~로서. 『명상록』 5권 첫 구절이야."],
+      [150, "People who love what they do wear themselves down doing it.", "자기 일을 사랑하는 사람은, 그 일을 하느라 스스로를 닳게 한다.", "who love what they do가 People을 꾸미고, 진짜 동사는 wear. wear oneself down -ing = ~하느라 지치다."],
+      [229, "We not only don't think about death, we kind of pretend that it doesn't exist.", "우리는 죽음을 생각하지 않을 뿐 아니라, 마치 없는 것처럼 군다.", "not only A, (but) B에서 but이 빠진 말투야. kind of = 말할 때 붙이는 '좀, 약간'."],
+      [275, "I meditate on death not to be morbid, but to say this really does matter.", "내가 죽음을 생각하는 건 우울해지려는 게 아니라, 이게 정말 중요하다고 말하기 위해서다.", "not to A but to B = A하려는 게 아니라 B하려고. does matter = 동사 강조(정말 중요하다)."],
+      [311, "When you balance the books of life each day, when you wake up in the morning, you're like, 'This is house money.'", "매일 삶의 장부를 정산해 두면, 아침에 일어날 때 '이건 덤으로 받은 하루네' 하게 된다.", "balance the books = 장부를 맞추다(정산하다). you're like '~' = 구어로 '~라고 하게 된다, ~라는 느낌이다'."]
+    ],
     title: "Have Better Days With Marcus Aurelius' Daily Routine",
     channel: "Daily Stoic",
     capNote: "이 영상은 대담 일부라 상대방 목소리(‘Wow’, ‘Amen’ 같은 짧은 말)가 섞여 있어. 자막은 비교적 정확한 편이야.",
@@ -273,7 +347,7 @@ const store = {
 };
 
 let ep = EPISODES.find(e => "#" + e.id === location.hash) || EPISODES[0];
-let player = null, loop = null, known = {}, onlyLeft = false;
+let player = null, loop = null, known = {}, onlyLeft = false, cur = null, shown = {};
 
 function drawNav(){
   $("#eps").innerHTML = EPISODES.map(e =>
@@ -285,7 +359,19 @@ function drawSegs(){
        <button class="t" type="button" data-go="${t}">${mmss(t)}</button>
        <span>${esc(name)}</span>
        <button class="loop" type="button" data-loop="${i}" aria-pressed="${loop === i}">${loop === i ? "반복 중" : "반복"}</button>
-     </div>`).join("");
+     </div>${cur === i ? drawHard(i) : ""}`).join("");
+}
+function drawHard(i){
+  const a = ep.segs[i][0], b = ep.segs[i + 1][0];
+  const rows = (ep.hard || []).filter(([t]) => t >= a && t < b);
+  if (!rows.length) return "";
+  return `<div class="hard"><h3>${mmss(a)} 구간 · 어려운 문장</h3>${rows.map(([t, en, ko, why]) => {
+    const k = ep.id + ":" + t, on = !!shown[k];
+    return `<div class="q"><p class="en" lang="en">${esc(en)}</p>
+      <div class="row"><button type="button" data-go="${Math.max(0, t - 1)}">▶ ${mmss(t)}에서 듣기</button>
+      <button type="button" data-show="${esc(k)}" aria-pressed="${on}">${on ? "해석 접기" : "해석 보기"}</button></div>
+      <div ${on ? "" : "hidden"}><p class="ko">${esc(ko)}</p><p class="why">${esc(why)}</p></div></div>`;
+  }).join("")}</div>`;
 }
 function drawVocab(){
   $("#vocab").innerHTML = ep.vocab.map(([w, m, ex, t]) => {
@@ -302,11 +388,13 @@ function drawVocab(){
 }
 function load(){
   known = store.get("known:" + ep.id) || {};
-  loop = null;
+  loop = null; cur = null;
   $("#sub").textContent = ep.channel + " — " + ep.title;
   $("#capnote").textContent = ep.capNote || "";
   $("#capnote").hidden = !ep.capNote;
   drawNav(); drawSegs(); drawVocab();
+  $("#note").value = store.get("notes:" + ep.id) || "";
+  $("#saved").textContent = "";
   if (player && player.loadVideoById) player.cueVideoById(ep.video);
 }
 function seek(t){
@@ -324,6 +412,9 @@ document.addEventListener("click", e => {
     loop = loop === i ? null : i;
     drawSegs();
     if (loop !== null) seek(ep.segs[i][0]);
+  } else if (b.dataset.show !== undefined) {
+    shown[b.dataset.show] = !shown[b.dataset.show];
+    drawSegs();
   } else if (b.dataset.known !== undefined) {
     const w = b.dataset.known;
     known[w] = !known[w];
@@ -346,6 +437,17 @@ $("#cc").onclick = e => {
   if (on) { player.loadModule("captions"); player.setOption("captions", "track", {languageCode: "en"}); }
   else player.unloadModule("captions");
 };
+$("#note").oninput = () => { store.set("notes:" + ep.id, $("#note").value); $("#saved").textContent = "이 휴대폰에 저장됨"; };
+$("#stamp").onclick = () => {
+  const n = $("#note"), t = player && player.getCurrentTime ? player.getCurrentTime() : 0;
+  const add = (n.value && !n.value.endsWith("\n") ? "\n" : "") + "[" + mmss(t) + "] ";
+  n.value += add; n.focus(); n.setSelectionRange(n.value.length, n.value.length);
+  n.oninput();
+};
+$("#copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(ep.title + "\n" + $("#note").value); $("#saved").textContent = "복사됨 — 나한테 붙여넣으면 Anki에 넣어 줄게"; }
+  catch(e) { $("#note").select(); $("#saved").textContent = "길게 눌러 복사해 줘"; }
+};
 $("#fAll").onclick = () => { onlyLeft = false; $("#fAll").setAttribute("aria-pressed", true); $("#fLeft").setAttribute("aria-pressed", false); drawVocab(); };
 $("#fLeft").onclick = () => { onlyLeft = true; $("#fLeft").setAttribute("aria-pressed", true); $("#fAll").setAttribute("aria-pressed", false); drawVocab(); };
 addEventListener("hashchange", () => { ep = EPISODES.find(e => "#" + e.id === location.hash) || EPISODES[0]; load(); });
@@ -355,6 +457,7 @@ setInterval(() => {
   const t = player.getCurrentTime();
   const i = ep.segs.findIndex(([s], j) => t >= s && t < ep.segs[j + 1]?.[0]);
   $("#now").textContent = i >= 0 ? mmss(t) + " · " + ep.segs[i][1] : "";
+  if (i >= 0 && i !== cur) { cur = i; drawSegs(); }
   if (loop !== null && t >= ep.segs[loop + 1][0]) player.seekTo(ep.segs[loop][0], true);
 }, 400);
 
