@@ -375,13 +375,18 @@ function drawNav(){
   $("#eps").innerHTML = EPISODES.map(e =>
     `<a href="#${esc(e.id)}"${e === ep ? ' aria-current="page"' : ""}>${esc(e.channel)} · ${esc(e.title)}</a>`).join("");
 }
+let panelSeg = null;
 function drawSegs(){
+  const old = document.querySelector(".hard"), keep = old && panelSeg === cur ? old.scrollTop : 0;
   $("#segs").innerHTML = ep.segs.slice(0, -1).map(([t, name], i) =>
     `<div class="seg${loop === i ? " on" : ""}">
        <button class="t" type="button" data-go="${t}">${mmss(t)}</button>
        <span>${esc(name)}</span>
        <button class="loop" type="button" data-loop="${i}" aria-pressed="${loop === i}">${loop === i ? "반복 중" : "반복"}</button>
      </div>${cur === i ? drawHard(i) : ""}`).join("");
+  const neu = document.querySelector(".hard");
+  if (neu) neu.scrollTop = keep;
+  panelSeg = cur;
 }
 function qRow(key, t, en, ko, why){
   const on = !!shown[key];
@@ -454,8 +459,10 @@ document.addEventListener("click", e => {
     drawSegs();
     if (loop !== null) seek(ep.segs[i][0]);
   } else if (b.dataset.show !== undefined) {
-    shown[b.dataset.show] = !shown[b.dataset.show];
-    drawSegs();
+    const on = shown[b.dataset.show] = !shown[b.dataset.show];
+    b.setAttribute("aria-pressed", on);
+    b.textContent = on ? "해석 접기" : "해석 보기";
+    b.closest(".q").querySelector(".row + div").hidden = !on;
   } else if (b.dataset.known !== undefined) {
     const w = b.dataset.known;
     known[w] = !known[w];
