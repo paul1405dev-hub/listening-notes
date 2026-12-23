@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영어 읽기 노트</title>
+<meta name="description" content="영어 글을 읽다가 막히는 문장만 눌러 해석을 확인하고, 모르는 단어를 노트에 모으는 읽기 학습 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#16131a,#ece8f0);--mute:light-dark(#5d5866,#a9a3b2);--line:light-dark(#e4e0e8,#2b2731);--acc:light-dark(#5b2370,#c99be0);--accbg:light-dark(#f3ebf7,#241a2b);--field:light-dark(#5b2370,#2a1733)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:72px}
+header{background:var(--field);color:#fff;padding:20px 16px 18px}
+header h1{font:700 clamp(26px,6vw,40px)/1.05 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:0 0 6px}
+header p{margin:0;opacity:.85;font-size:14px}
+.modes{display:flex;gap:6px;margin:0 0 10px}
+.modes a{color:#fff;text-decoration:none;font-size:14px;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.5)}
+.modes a[aria-current]{background:#fff;color:var(--field);font-weight:700}
+#arts{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}
+#arts a{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+#arts a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+button{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,.s:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h2{font:700 22px/1.2 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:28px 0 10px}
+.steps{margin:0;padding-left:20px}
+.steps li{margin:4px 0}
+.src{font-size:14px;color:var(--mute);margin:12px 0 0}
+.src a{color:var(--acc)}
+.status{font-size:14px;color:var(--mute);background:var(--accbg);border-radius:8px;padding:10px 12px;margin:16px 0}
+#text{font:18px/1.75 Georgia,"Times New Roman",serif}
+#text h3{font:700 21px/1.3 "Schibsted Grotesk",sans-serif;margin:32px 0 8px}
+#text p{margin:0 0 16px}
+#text blockquote{margin:0 0 16px;padding:2px 0 2px 14px;border-left:3px solid var(--acc);color:var(--ink)}
+.s{cursor:pointer;border-radius:4px}
+.s:hover{background:var(--accbg)}
+.s.open{background:var(--accbg);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px}
+.ko{display:block;font:15px/1.6 "Noto Sans KR",sans-serif;color:var(--ink);background:var(--accbg);border-left:3px solid var(--acc);border-radius:0 6px 6px 0;padding:6px 10px;margin:4px 0 8px}
+.notes{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
+.notes .toggle{width:100%}
+.notes .body{display:none}
+.notes.open .body{display:block}
+.notes h3{font-size:13px;color:var(--mute);margin:6px 0 4px}
+.notes textarea{width:100%;min-height:120px;font:inherit;font-size:16px;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.saved{font-size:13px;color:var(--mute);min-height:20px}
+@media (min-width:1180px){.notes{left:24px;right:auto;top:24px;bottom:auto;max-height:calc(100vh - 48px);overflow:auto;width:calc((100vw - 760px)/2 - 48px);border:0;border-radius:10px;background:var(--accbg);padding:10px 12px}.notes .toggle{display:none}.notes .body{display:block}.notes textarea{min-height:240px}body{padding-bottom:0}}
+.tok input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.tok .row{display:flex;gap:8px;margin-top:6px}
+.tok .row button{flex:1}
+footer{font-size:13px;color:var(--mute);margin-top:32px}
+</style>
+</head>
+<body>
+<header>
+  <nav class="modes" aria-label="듣기·읽기"><a href="./">듣기</a><a href="read.html" aria-current="page">읽기</a></nav>
+  <h1>영어 읽기 노트</h1>
+  <p id="sub">글 한 편을 읽고, 막히는 문장만 해석 확인하기</p>
+</header>
+<nav id="arts" aria-label="글 목록"></nav>
+<main>
+  <h2>이렇게 읽어</h2>
+  <ol class="steps">
+    <li><b>먼저 쭉</b> — 사전 없이 끝까지. 모르는 단어는 문맥으로 짐작만 하고 넘어가기.</li>
+    <li><b>모르는 단어</b> — 노트에 영단어만 한 줄에 하나씩 적기. 뜻 정리와 Anki 덱은 Claude가 해.</li>
+    <li><b>막히는 문장</b> — 먼저 직접 해석해 보고, 문장을 눌러 해석 확인하기. 다시 누르면 접혀.</li>
+  </ol>
+  <p class="src" id="src"></p>
+  <div class="status" id="status" hidden></div>
+  <article id="text" lang="en"></article>
+
+  <h2>키 연결</h2>
+  <p>글 본문과 해석, 내 노트는 비공개 저장소에 있어. GitHub에서 만든 키(비공개 저장소 읽기·쓰기)를 한 번 넣으면 이 브라우저에서 글을 불러오고 노트를 올려. 듣기 페이지와 같은 키를 써.</p>
+  <div class="tok">
+    <input id="tok" type="password" autocomplete="off" aria-label="GitHub 키" placeholder="github_pat_…">
+    <div class="row"><button id="tokSave" type="button">저장</button><button id="tokClear" type="button">연결 끊기</button></div>
+  </div>
+
+  <footer>글 본문은 비공개 저장소에서만 불러오고, 해석은 학습용으로 따로 쓴 거야. 원문은 위 링크에서 볼 수 있어.</footer>
+  <aside class="notes" id="notes" aria-label="내 노트">
+    <button class="toggle" id="ntoggle" type="button" aria-expanded="false">내 노트 열기</button>
+    <div class="body">
+      <h3>모르는 단어</h3>
+      <textarea id="note" aria-label="모르는 단어 메모" placeholder="모르는 영단어를 한 줄에 하나씩 적어. 예) pang"></textarea>
+      <div class="saved" id="saved"></div>
+    </div>
+  </aside>
+</main>
+
+<script src="common.js"></script>
+<script>
+{
+const ARTICLES = [
+  { id: "regret-3-strategies", title: "How To Deal With Regret", url: "https://dailystoic.com/how-to-deal-with-regret-3-stoic-strategies-to-live-free/" }
+];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let art = null;
+const cache = {};
+
+function drawNav(){
+  $("#arts").innerHTML = ARTICLES.map(a =>
+    `<a href="#${esc(a.id)}"${a === art ? ' aria-current="page"' : ""}>Daily Stoic · ${esc(a.title)}</a>`).join("");
+}
+function status(s){ $("#status").hidden = !s; $("#status").textContent = s || ""; }
+function drawText(d){
+  const tag = { h: "h3", q: "blockquote", p: "p" };
+  $("#text").innerHTML = d.blocks.map(([t, ss], i) =>
+    `<${tag[t]}>${ss.map(([en], j) => `<span class="s" role="button" tabindex="0" aria-expanded="false" data-k="${i}.${j}">${esc(en)}</span>`).join(" ")}</${tag[t]}>`).join("");
+}
+async function loadText(){
+  const id = art.id;
+  $("#text").innerHTML = "";
+  if (!store.get("ghToken")) { status("아래 ‘키 연결’에 키를 넣으면 글이 떠."); return; }
+  if (!cache[id]) {
+    status("불러오는 중…");
+    try {
+      const r = await gh("articles/" + id + ".json", { headers: { Accept: "application/vnd.github.raw+json" } });
+      if (!r.ok) { status(r.status === 404 ? "이 글은 아직 저장소에 없어." : "불러오기 실패(" + r.status + ") — 키를 확인해 줘"); return; }
+      cache[id] = await r.json();
+    } catch(e) { status("불러오기 실패 — 인터넷 연결을 확인해 줘"); return; }
+  }
+  if (art.id !== id) return;
+  status("");
+  drawText(cache[id]);
+}
+function load(){
+  art = ARTICLES.find(a => "#" + a.id === location.hash) || ARTICLES[0];
+  $("#sub").textContent = "Daily Stoic — " + art.title;
+  $("#src").innerHTML = `원문: <a href="${esc(art.url)}" target="_blank" rel="noopener">${esc(art.url.replace(/^https:\/\//, ""))}</a>`;
+  drawNav();
+  Notes.open("read-" + art.id, $("#note"), $("#saved"));
+  loadText();
+}
+function toggle(el){
+  const next = el.nextElementSibling;
+  if (next && next.classList.contains("ko")) { next.remove(); el.classList.remove("open"); el.setAttribute("aria-expanded", "false"); return; }
+  const [i, j] = el.dataset.k.split(".").map(Number);
+  const ko = document.createElement("span");
+  ko.className = "ko"; ko.lang = "ko";
+  ko.textContent = cache[art.id].blocks[i][1][j][1];
+  el.after(ko);
+  el.classList.add("open"); el.setAttribute("aria-expanded", "true");
+}
+$("#text").addEventListener("click", e => { const s = e.target.closest(".s"); if (s) toggle(s); });
+$("#text").addEventListener("keydown", e => { const s = e.target.closest(".s"); if (s && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(s); } });
+$("#tokSave").onclick = () => { const v = $("#tok").value.trim(); if (!v) return; store.set("ghToken", v); $("#tok").value = ""; loadText(); Notes.sync(Notes.key); };
+$("#tokClear").onclick = () => { localStorage.removeItem("ghToken"); for (const k in cache) delete cache[k]; loadText(); };
+$("#ntoggle").onclick = e => {
+  const open = $("#notes").classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", open);
+  e.currentTarget.textContent = open ? "내 노트 닫기" : "내 노트 열기";
+  if (open) $("#note").focus();
+};
+$("#note").oninput = () => Notes.edit($("#note").value);
+addEventListener("hashchange", load);
+load();
+}
+</script>
+</body>
+</html>
