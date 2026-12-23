@@ -44,7 +44,7 @@ h2{font:700 22px/1.2 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:28px 0
 .notes h3{font-size:13px;color:var(--mute);margin:6px 0 4px}
 .notes textarea{width:100%;min-height:120px;font:inherit;font-size:16px;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
 .saved{font-size:13px;color:var(--mute);min-height:20px}
-@media (min-width:1180px){.notes{left:24px;right:auto;top:24px;bottom:auto;max-height:calc(100vh - 48px);overflow:auto;width:calc((100vw - 760px)/2 - 48px);border:0;border-radius:10px;background:var(--accbg);padding:10px 12px}.notes .toggle{display:none}.notes .body{display:block}.notes textarea{min-height:240px}body{padding-bottom:0}}
+@media (min-width:1180px){.notes{left:24px;right:auto;top:var(--ftop,24px);bottom:auto;max-height:calc(100vh - var(--ftop,24px) - 24px);overflow:auto;width:calc((100vw - 760px)/2 - 48px);border:0;border-radius:10px;background:var(--accbg);padding:10px 12px}.notes .toggle{display:none}.notes .body{display:block}.notes textarea{min-height:240px}body{padding-bottom:0}}
 .tok input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .tok .row{display:flex;gap:8px;margin-top:6px}
 .tok .row button{flex:1}
@@ -154,6 +154,10 @@ $("#ntoggle").onclick = e => {
 };
 $("#note").oninput = () => Notes.edit($("#note").value);
 addEventListener("hashchange", load);
+const alignSides = () => document.documentElement.style.setProperty("--ftop", Math.max(24, Math.round($("main").getBoundingClientRect().top + 12)) + "px");
+addEventListener("scroll", alignSides, {passive: true});
+addEventListener("resize", alignSides);
+alignSides();
 load();
 }
 </script>
