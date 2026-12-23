@@ -467,7 +467,12 @@ $("#fAll").onclick = () => { onlyLeft = false; $("#fAll").setAttribute("aria-pre
 $("#fLeft").onclick = () => { onlyLeft = true; $("#fLeft").setAttribute("aria-pressed", true); $("#fAll").setAttribute("aria-pressed", false); drawVocab(); };
 addEventListener("hashchange", () => { ep = EPISODES.find(e => "#" + e.id === location.hash) || EPISODES[0]; load(); });
 
+const alignSides = () => document.documentElement.style.setProperty("--ftop", Math.round($(".frame").getBoundingClientRect().top) + "px");
+addEventListener("scroll", alignSides, {passive: true});
+addEventListener("resize", alignSides);
+alignSides();
 setInterval(() => {
+  alignSides();
   if (!player || !player.getCurrentTime) return;
   const t = player.getCurrentTime();
   const i = ep.segs.findIndex(([s], j) => t >= s && t < ep.segs[j + 1]?.[0]);
@@ -476,10 +481,6 @@ setInterval(() => {
   if (loop !== null && t >= ep.segs[loop + 1][0]) player.seekTo(ep.segs[loop][0], true);
 }, 400);
 
-const alignSides = () => document.documentElement.style.setProperty("--ftop", Math.round($(".frame").getBoundingClientRect().top) + "px");
-addEventListener("scroll", alignSides, {passive: true});
-addEventListener("resize", alignSides);
-alignSides();
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player("yt", {
     videoId: ep.video,
