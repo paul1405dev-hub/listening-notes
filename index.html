@@ -43,7 +43,7 @@ h2{font:700 22px/1.2 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:28px 0
 .hard .why{color:var(--mute);font-size:14px;margin:4px 0 0}
 .hard .row{display:flex;gap:8px}
 .hard .row button{min-height:40px;padding:0 12px;font-size:14px}
-@media (min-width:1180px){.hard{position:fixed;right:24px;top:24px;width:calc((100vw - 760px)/2 - 48px);max-height:calc(100vh - 48px);overflow:auto;margin:0;z-index:3}}
+@media (min-width:1180px){.hard{position:fixed;right:24px;top:var(--ftop,24px);width:calc((100vw - 760px)/2 - 48px);max-height:calc(100vh - var(--ftop,24px) - 24px);overflow:auto;margin:0;z-index:3}}
 .notes{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
 .notes .toggle{width:100%}
 .notes .body{display:none}
@@ -54,7 +54,7 @@ h2{font:700 22px/1.2 "Schibsted Grotesk","Noto Sans KR",sans-serif;margin:28px 0
 .notes .row button{flex:1}
 .notes .saved{font-size:13px;color:var(--mute);min-height:20px}
 body{padding-bottom:72px}
-@media (min-width:1180px){.notes{left:24px;right:auto;top:24px;bottom:auto;width:calc((100vw - 760px)/2 - 48px);border:0;border-radius:10px;background:var(--accbg);padding:10px 12px}.notes .toggle{display:none}.notes .body{display:block}.notes textarea{min-height:240px}body{padding-bottom:0}}
+@media (min-width:1180px){.notes{left:24px;right:auto;top:var(--ftop,24px);bottom:auto;max-height:calc(100vh - var(--ftop,24px) - 24px);overflow:auto;width:calc((100vw - 760px)/2 - 48px);border:0;border-radius:10px;background:var(--accbg);padding:10px 12px}.notes .toggle{display:none}.notes .body{display:block}.notes textarea{min-height:240px}body{padding-bottom:0}}
 .vocab{list-style:none;margin:0;padding:0}
 .vocab li{padding:12px 0;border-bottom:1px solid var(--line)}
 .vocab .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -476,6 +476,10 @@ setInterval(() => {
   if (loop !== null && t >= ep.segs[loop + 1][0]) player.seekTo(ep.segs[loop][0], true);
 }, 400);
 
+const alignSides = () => document.documentElement.style.setProperty("--ftop", Math.round($(".frame").getBoundingClientRect().top) + "px");
+addEventListener("scroll", alignSides, {passive: true});
+addEventListener("resize", alignSides);
+alignSides();
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player("yt", {
     videoId: ep.video,
