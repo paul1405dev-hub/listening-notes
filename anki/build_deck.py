@@ -50,5 +50,6 @@ for ep_title, block in re.findall(r'title: "([^"]+)".*?vocab: (\[.*?\n    \])', 
     for word, meaning, example, _t in json.loads(block):
         LISTEN.add_note(note(word, meaning, example, f"듣기: {ep_title}", key=f"listen|{ep_title}|{word}"))
 
-genanki.Package([AWL, LISTEN]).write_to_file(HERE / "english.apkg")
-print("AWL per group:", counts, "| listening notes:", len(LISTEN.notes))
+# Listening cards stay out of the package until 광진 settles which videos to keep.
+genanki.Package([AWL]).write_to_file(HERE / "english.apkg")
+print("AWL per group:", counts, "| listening notes (not packaged):", len(LISTEN.notes))
